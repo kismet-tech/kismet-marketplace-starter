@@ -6,6 +6,8 @@ export default {
   },
   async rewrites() {
     return [
+      {source:"/stays/:slug/rates.md",destination:"/agent-text/:slug/rates"},
+      {source:"/stays/:slug.md",destination:"/agent-text/:slug/property"},
       {source:"/api/kismet/auth/google/start", destination:"/api/guest?action=googleStart"},
       {source:"/api/kismet/auth/google/complete", destination:"/api/guest?action=googleComplete"},
       {source:"/api/kismet/auth/:action", destination:"/api/guest?action=:action"},

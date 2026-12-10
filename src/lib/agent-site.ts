@@ -17,6 +17,6 @@ export async function agentSite() {
   const entry = await agentEntry();
   return createKismetNextPageAdapter({
     name: process.env.NEXT_PUBLIC_SITE_NAME || entry?.name || "Stay Collection",
-    origin: siteOrigin(), pages: [], collectionSlug: process.env.KISMET_COLLECTION || undefined,
+    origin: siteOrigin(), defaultShareImage: {url: new URL("/og/default.jpg",siteOrigin()).href,width:1200,height:630}, pages: [], collectionSlug: process.env.KISMET_COLLECTION || undefined,
   }, {agentEntry: entry});
 }

@@ -1,3 +1,4 @@
+"use client";
 import React, { type ComponentProps } from "react";
 import { AgentEntryRow } from "@kismet-tech/sdk/react";
 
