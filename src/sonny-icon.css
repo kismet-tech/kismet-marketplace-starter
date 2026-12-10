@@ -1,0 +1,133 @@
+.sonny-icon {
+  display: block;
+  flex: none;
+  pointer-events: none;
+}
+.sonny-icon g {
+  transform-box: view-box;
+}
+.sonny-ring {
+  transform-origin: 73px 13px;
+  animation: var(--sonny-ring, none) 720ms ease-in-out;
+}
+.sonny-tag {
+  transform-origin: 95px 52px;
+  animation: var(--sonny-tag, none) 720ms ease-in-out;
+}
+.sonny-lid {
+  transform-origin: 51px 43px;
+  animation: var(--sonny-lid, none) 1.35s ease-in-out;
+}
+.sonny-needle {
+  transform-origin: 86px 46.5px;
+  animation: var(--sonny-needle, none) 1.35s ease-in-out;
+}
+.sonny-flash {
+  opacity: 0;
+  transform-origin: 117px 22px;
+  animation: var(--sonny-flash, none) 5.6s linear infinite;
+}
+.sonny-glint {
+  animation: var(--sonny-glint, none) 780ms ease-in-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(a, button):focus-visible > .sonny-icon {
+    --sonny-ring: sonny-ring;
+    --sonny-tag: sonny-tag;
+    --sonny-lid: sonny-lid;
+    --sonny-needle: sonny-needle;
+    --sonny-flash: sonny-flash;
+    --sonny-glint: sonny-glint;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(a, button):hover > .sonny-icon {
+    --sonny-ring: sonny-ring;
+    --sonny-tag: sonny-tag;
+    --sonny-lid: sonny-lid;
+    --sonny-needle: sonny-needle;
+    --sonny-flash: sonny-flash;
+    --sonny-glint: sonny-glint;
+  }
+}
+@keyframes sonny-ring {
+  16% {
+    transform: rotate(-13deg);
+  }
+  38% {
+    transform: rotate(10deg);
+  }
+  58% {
+    transform: rotate(-6deg);
+  }
+  78% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes sonny-tag {
+  22% {
+    transform: rotate(12deg);
+  }
+  44% {
+    transform: rotate(-10deg);
+  }
+  66% {
+    transform: rotate(5deg);
+  }
+  83% {
+    transform: rotate(-2deg);
+  }
+}
+@keyframes sonny-lid {
+  0%,
+  100% {
+    transform: skewY(0deg) scaleX(1);
+  }
+  30%,
+  39% {
+    transform: skewY(18deg) scaleX(-1.24);
+  }
+  71% {
+    transform: skewY(-4deg) scaleX(1.04);
+  }
+}
+@keyframes sonny-needle {
+  0%,
+  25% {
+    transform: rotate(0);
+  }
+  78% {
+    transform: rotate(375deg);
+  }
+  91% {
+    transform: rotate(355deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+@keyframes sonny-flash {
+  0%,
+  6%,
+  12%,
+  55%,
+  62%,
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  8%,
+  57% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes sonny-glint {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(240px);
+  }
+}

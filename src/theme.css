@@ -1,0 +1,10 @@
+:root {
+  --ink: #202d2b;
+  --accent: #285548;
+  --paper: #fff;
+  --secondary: #f4f6f3;
+  --heading: ui-sans-serif, system-ui, sans-serif;
+  --radius: 14px;
+  --card-media: 1.45;
+  --columns: 4;
+}

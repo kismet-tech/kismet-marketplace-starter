@@ -1,0 +1,29 @@
+:root {
+  --ink: #25372d;
+  --accent: #324b3c;
+  --paper: #faf8f1;
+  --secondary: #f1eee5;
+  --heading: Georgia, serif;
+  --radius: 4px;
+  --card-media: 1.7;
+  --columns: 3;
+}
+.editorial-cover {
+  display: block;
+  position: relative;
+  color: white;
+  background: var(--accent);
+}
+.editorial-cover img {
+  display: block;
+  width: 100%;
+  height: min(44vh, 30rem);
+  object-fit: cover;
+}
+.editorial-cover span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 2rem;
+  background: linear-gradient(transparent, #172a20cc);
+  font: 2rem var(--heading);
+}
