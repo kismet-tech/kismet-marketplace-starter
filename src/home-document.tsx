@@ -1,7 +1,6 @@
 "use client";
 import type { ReactNode } from "react";
-import { definePage, defineSite, KismetPageType } from "@kismet-tech/sdk";
-import { Kismet } from "@kismet-tech/sdk/react";
+import { definePage, defineSite, KismetPageType, Kismet } from "@kismet-tech/sdk/react";
 
 type Props = {origin: string; brand: string; listings: {name: string; url: string}[]; children: ReactNode};
 
