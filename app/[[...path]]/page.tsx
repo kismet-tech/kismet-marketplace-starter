@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { HomeDocument } from "../../src/home-document";
 import { AgentMarks } from "@/agent-components";
 import Storefront from "../storefront";
 import { Footer } from "../../src/footer";
@@ -23,7 +24,7 @@ export async function generateMetadata({params}: Params) {
     openGraph: {title, description, url, images: [image]}, twitter: {card: "summary_large_image", title, description, images: [image]}};
 }
 
-function pageGraph(homes: Home[], path: string[], home?: Home) {
+function pageGraph(path: string[], home?: Home) {
   const url = pageUrl(path);
   if (home) return {
     "@context": "https://schema.org", "@type": "VacationRental", "@id": url + "#home",
@@ -31,13 +32,7 @@ function pageGraph(homes: Home[], path: string[], home?: Home) {
     containsPlace: {"@type": "Accommodation", numberOfBedrooms: home.capacity?.bedrooms,
       occupancy: home.capacity?.maxGuests ? {"@type": "QuantitativeValue", value: home.capacity.maxGuests} : undefined},
   };
-  if (path.length) return {"@context": "https://schema.org", "@type": "CollectionPage", url, name: brand};
-  return {"@context": "https://schema.org", "@graph": [
-    {"@type": "WebSite", "@id": url + "#website", name: brand, url, potentialAction: {
-      "@type": "SearchAction", target: pageUrl(["search"]) + "?q={search_term_string}", "query-input": "required name=search_term_string"}},
-    {"@type": "ItemList", itemListElement: homes.map((h, index) => ({
-      "@type": "ListItem", position: index + 1, name: h.name, url: pageUrl(["stays", h.slug])}))}
-  ]};
+  return {"@context": "https://schema.org", "@type": "CollectionPage", url, name: brand};
 }
 
 export default async function Page({params}: Params) {
@@ -48,8 +43,8 @@ export default async function Page({params}: Params) {
   const [entry, homes] = await Promise.all([agentEntry(), listHomes()]);
   const home = isProperty ? homes.find(h => h.slug === path[1]) : undefined;
   if (isProperty && !home) notFound();
-  return <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(pageGraph(homes, path, home)).replace(/</g, "\\u003c")}} />
+  const content = <>
+    {path.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(pageGraph(path, home)).replace(/</g, "\\u003c")}} />}
     {path.length === 0 && <noscript><form action="/properties/" method="get">
       <label>Arrival <input name="checkIn" type="date" /></label>
       <label>Departure <input name="checkOut" type="date" /></label>
@@ -61,4 +56,5 @@ export default async function Page({params}: Params) {
     {entry && <AgentMarks kind={home ? "property" : "collection"} collectionSlug={entry.slug} collectionName={entry.name} briefs={entry.briefs} homeName={home?.name} />}
     <Footer name={brand} region={region} year={new Date().getUTCFullYear()} entry={entry} logo={branding.logo} settings={branding.footer} />
   </>;
+  return path.length ? content : <HomeDocument origin={siteOrigin()} brand={brand} listings={homes.map(h => ({name: h.name, url: pageUrl(["stays", h.slug])}))}>{content}</HomeDocument>;
 }

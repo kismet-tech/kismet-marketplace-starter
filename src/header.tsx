@@ -164,7 +164,10 @@ export function SearchHeader({ towns }: { towns: string[] }) {
           <SonnyIcon name="magnifying-glass" />
           <span>{town || query || "Search homes"}</span>
         </button>
-        <div className="search-pill">
+        <form className="search-pill" action="/properties/" method="get" onSubmit={event => {event.preventDefault(); submit();}}>
+          <input type="hidden" name="checkIn" value={dates.checkIn || ""} />
+          <input type="hidden" name="checkOut" value={dates.checkOut || ""} />
+          <input type="hidden" name="guests" value={guests || ""} />
           {field("Where", town || query || "Search destinations", "where")}
           {field(
             "When",
@@ -175,11 +178,11 @@ export function SearchHeader({ towns }: { towns: string[] }) {
             "when",
           )}
           {field("Who", guests ? guests + " guests" : "Add guests", "who")}
-          <button className="search-go" aria-label="Search" onClick={submit}>
+          <button className="search-go" aria-label="Search" type="submit">
             <SonnyIcon name="magnifying-glass" />
             <span>Search</span>
           </button>
-        </div>
+        </form>
         {panel && (
           <section
             className={"popover " + panel}
