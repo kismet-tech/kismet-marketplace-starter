@@ -56,5 +56,8 @@ export default async function Page({params}: Params) {
     {entry && <AgentMarks kind={home ? "property" : "collection"} collectionSlug={entry.slug} collectionName={entry.name} briefs={entry.briefs} homeName={home?.name} />}
     <Footer name={brand} region={region} year={new Date().getUTCFullYear()} entry={entry} logo={branding.logo} settings={branding.footer} />
   </>;
-  return path.length ? content : <HomeDocument origin={siteOrigin()} brand={brand} listings={homes.map(h => ({name: h.name, url: pageUrl(["stays", h.slug])}))}>{content}</HomeDocument>;
+  return path.length ? content : <HomeDocument origin={siteOrigin()} brand={brand} listings={homes.map(home => {
+    const rate = home.pricing?.nightlyFrom;
+    return {name: home.name, url: pageUrl(["stays", home.slug]), offers: rate ? {"@type": "Offer", price: rate.amountMinor / 100, priceCurrency: rate.currency} : undefined};
+  })}>{content}</HomeDocument>;
 }

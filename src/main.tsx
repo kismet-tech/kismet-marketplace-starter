@@ -128,7 +128,7 @@ function Card({ home, priority = false }: { home: Home; priority?: boolean }) {
   const { guestSavesStore, guestSavesSnapshot } = useGuestSaves(savesConfig);
   const saved = guestSavesSnapshot.slugs.includes(home.slug);
   return (
-    <div className="card" {...card.contractAttributes}>
+    <div className="card" {...card.contractAttributes} data-kismet-entity-label={home.name}>
       <a
         {...card.canonicalLinkProps}
         href={fullPage(home)}
