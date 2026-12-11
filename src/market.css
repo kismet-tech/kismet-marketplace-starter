@@ -1863,3 +1863,13 @@ html:has(.checkout-sheet[open]),
   .planning-heading .market-plan-with { margin-inline-start: 0; }
   .planning-heading h2 { flex-basis: 100%; }
 }
+
+.line-landing {padding-block: 2rem 4rem}
+.line-landing header, .line-story {margin-block-end: 2rem}
+.line-landing h1 {font-size: clamp(2rem,4vw,3.5rem); line-height:1.08; margin-block:1.5rem .75rem}
+.line-landing header p, .line-story {max-width:65ch; line-height:1.6}
+.line-hero {display:block; width:100%; height:clamp(12rem,30vw,25rem); object-fit:cover; border-radius:1.25rem}
+.line-landing .grid {display:grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,15rem),1fr)); gap:1.5rem}
+.line-landing details {margin-top:1rem}
+
+.line-story img { display: block; max-width: 100%; height: auto; border-radius: 1rem; margin-block: 1.5rem; }
