@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import { HomeDocument } from "../../src/home-document";
-import { AgentMarks } from "@/agent-components";
 import Storefront from "../storefront";
 import { Footer } from "../../src/footer";
 import { branding } from "../../src/branding";
@@ -51,9 +50,8 @@ export default async function Page({params}: Params) {
       <label>Guests <input name="guests" type="number" min="1" /></label>
       <button>Search homes</button>
     </form></noscript>}
-    <Storefront homes={homes} />
+    <Storefront homes={homes} planning={entry && {slug: entry.slug, name: entry.name, briefs: entry.briefs}} />
     {home && <nav aria-label="Property resources" className="wrap" style={{paddingBlock: 20}}><a rel="hasReviews" data-kismet-rel="hasReviews" href={pageUrl(["stays", home.slug, "reviews"])}>Guest reviews</a></nav>}
-    {entry && <AgentMarks kind={home ? "property" : "collection"} collectionSlug={entry.slug} collectionName={entry.name} briefs={entry.briefs} homeName={home?.name} />}
     <Footer name={brand} region={region} year={new Date().getUTCFullYear()} entry={entry} logo={branding.logo} settings={branding.footer} />
   </>;
   return path.length ? content : <HomeDocument origin={siteOrigin()} brand={brand} listings={homes.map(home => {

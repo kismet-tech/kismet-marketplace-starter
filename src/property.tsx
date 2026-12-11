@@ -1,3 +1,4 @@
+import { PlanWith } from "./agent-components";
 import { SonnyIcon } from "./sonny-icon";
 import { ManagerTrust } from "./manager-trust";
 import { brand, collection } from "./site";
@@ -233,6 +234,7 @@ export function Property({
       <div className="prop-title">
         <p>{[home.town, home.location?.region].filter(Boolean).join(", ")}</p>
         <h1>{home.name}</h1>
+        <PlanWith homeName={home.name} />
       </div>
       {photos.length > 0 && (
         <div className={"mosaic size-" + Math.min(photos.length, 5)}>

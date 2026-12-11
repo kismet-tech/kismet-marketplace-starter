@@ -1001,7 +1001,7 @@ h3 {
   .section-title h2 {
     font-size: 21px;
   }
-  .section-title > div {
+  .section-title > .rail-arrows {
     display: none;
   }
   .stories {
@@ -1849,4 +1849,17 @@ html:has(.checkout-sheet[open]),
   text-decoration: none;
   background: white;
   color: var(--ink);
+}
+
+.market-plan-with {
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.planning-heading { flex-wrap: wrap; }
+.planning-heading .market-plan-with { margin-inline-start: auto; }
+.prop-title .market-plan-with, .results-head .market-plan-with { margin-top: 0.5rem; }
+@media (max-width: 640px) {
+  .planning-heading .market-plan-with { margin-inline-start: 0; }
+  .planning-heading h2 { flex-basis: 100%; }
 }

@@ -29,6 +29,7 @@ import { Articles, ArticleBody, articleRegion, useArticles } from "./articles";
 import { SearchHeader, queryKey, townKey } from "./header";
 import { Property } from "./property";
 import { installTracking, trackEvent } from "./tracking";
+import { PlanningContext, PlanWith, type PlanningEntry } from "./agent-components";
 import { ResultsLayout } from "./layout";
 import "./theme.css";
 import "./site.css";
@@ -184,7 +185,9 @@ function Rail({
   title,
   children,
   href,
+  planning = false,
 }: {
+  planning?: boolean;
   title: string;
   children: ReactNode;
   href?: string;
@@ -192,7 +195,7 @@ function Rail({
   const ref = useRef<HTMLDivElement>(null);
   return (
     <section className="rail">
-      <div className="section-title">
+      <div className={"section-title" + (planning ? " planning-heading" : "")}>
         <h2>
           {href ? (
             <a href={href}>
@@ -202,7 +205,8 @@ function Rail({
             title
           )}
         </h2>
-        <div>
+        {planning && <PlanWith />}
+        <div className="rail-arrows">
           {[-1, 1].map((dir) => (
             <button
               key={dir}
@@ -293,6 +297,7 @@ function Journal({ homes }: { homes: Home[] }) {
         <div className="page-intro">
           <p>{region}</p>
           <h1>The guidebook</h1>
+          <PlanWith />
         </div>
         <Stories heading={false} />
       </>
@@ -312,6 +317,7 @@ function Journal({ homes }: { homes: Home[] }) {
         <a href="/blog">‹ Guidebook</a>
         <p>{articleRegion(story)}</p>
         <h1>{story.title}</h1>
+        <PlanWith />
         {story.hero && (
           <img src={story.hero.url} alt={story.hero.alt || story.title} />
         )}
@@ -344,7 +350,7 @@ function HomePage({ homes }: { homes: Home[] }) {
       <h1 className="sr-only">
         {brand} homes in {region}
       </h1>
-      <Rail title={"Explore homes in " + region} href="/search">
+      <Rail planning title={"Explore homes in " + region} href="/search">
         {homes.slice(0, 12).map((h, i) => (
           <Card home={h} key={h.id} priority={i < 6} />
         ))}
@@ -471,7 +477,7 @@ function Results({ homes }: { homes: Home[] }) {
   return (
     <ResultsLayout
       title={saved ? "Saved homes" : "Homes in " + (town || region)}
-      detail={
+      detail={<>
         <p role="status">
           {busy
             ? "Searching…"
@@ -480,7 +486,8 @@ function Results({ homes }: { homes: Home[] }) {
               : filtered.length + " homes"}
           {q && " · " + q}
         </p>
-      }
+        <PlanWith />
+      </>}
       controls={
         <button
           className="map-button"
@@ -585,7 +592,7 @@ function App({homes}: {homes: Home[]}) {
     </>
   );
 }
-export default function Storefront({ homes }: { homes: Home[] }) {
+export default function Storefront({ homes, planning }: { homes: Home[]; planning: PlanningEntry | null }) {
   const isReturn = usePathname() === "/auth/google/return";
   const [fragment,setFragment] = useState<URLSearchParams | null>(null);
   useEffect(() => {
@@ -597,5 +604,5 @@ export default function Storefront({ homes }: { homes: Home[] }) {
     } else installTracking();
   }, [isReturn]);
   if (isReturn) return fragment ? <GoogleReturn fragment={fragment}/> : null;
-  return <Articles><App homes={homes}/></Articles>;
+  return <PlanningContext.Provider value={planning}><Articles><App homes={homes}/></Articles></PlanningContext.Provider>;
 }
