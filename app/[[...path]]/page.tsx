@@ -1,3 +1,4 @@
+import { listLines, readLine } from '../../server/lines';
 import { notFound } from "next/navigation";
 import { HomeDocument } from "../../src/home-document";
 import Storefront from "../storefront";
@@ -15,6 +16,13 @@ const pageUrl = (path: string[]) => new URL("/" + path.map(encodeURIComponent).j
 export async function generateMetadata({params}: Params) {
   const {path = []} = await params;
   const home = path[0] === "stays" ? (await listHomes()).find(h => h.slug === path[1]) : undefined;
+  if (path.length === 2 && path[0] === 'groups') {
+    const detail = await readLine(path[1]);
+    if (!detail) return {};
+    const group=detail.group;
+    return {title:group.name+' | '+brand,description:group.description,alternates:{canonical:pageUrl(path)},
+      openGraph:{title:group.name,url:pageUrl(path),images:group.media.hero ? [group.media.hero.url] : []}};
+  }
   const title = home ? home.name + " | " + brand : path[0] === "search" ? "Search homes | " + brand : path[0] === "blog" ? "Guidebook | " + brand : brand;
   const description = home?.shortSummary || home?.tagline || ("Explore vacation homes in " + region + " with " + brand + ".");
   const url = pageUrl(path);
@@ -38,8 +46,11 @@ export default async function Page({params}: Params) {
   const {path = []} = await params;
   const route = path.join("/");
   const isProperty = path.length === 2 && path[0] === "stays";
-  if (path.length && !isProperty && !["search", "blog", "auth/google/return"].includes(route) && !(path.length === 2 && path[0] === "blog")) notFound();
-  const [entry, homes] = await Promise.all([agentEntry(), listHomes()]);
+  const isLine = path.length === 2 && path[0] === 'groups';
+  const detail = isLine ? await readLine(path[1]) : undefined;
+  if (isLine && !detail) notFound();
+  if (path.length && !isLine && !isProperty && !["search", "blog", "auth/google/return"].includes(route) && !(path.length === 2 && path[0] === "blog")) notFound();
+  const [entry, homes, lines] = await Promise.all([agentEntry(), detail ? Promise.resolve(detail.homes) : listHomes(), path.length ? [] : listLines()]);
   const home = isProperty ? homes.find(h => h.slug === path[1]) : undefined;
   if (isProperty && !home) notFound();
   const content = <>
@@ -50,7 +61,7 @@ export default async function Page({params}: Params) {
       <label>Guests <input name="guests" type="number" min="1" /></label>
       <button>Search homes</button>
     </form></noscript>}
-    <Storefront homes={homes} planning={entry && {slug: entry.slug, name: entry.name, briefs: entry.briefs}} />
+    <Storefront homes={homes} lines={lines} selectedLine={detail?.group} planning={entry && {slug: entry.slug, name: entry.name, briefs: entry.briefs}} />
     {home && <nav aria-label="Property resources" className="wrap" style={{paddingBlock: 20}}><a rel="hasReviews" data-kismet-rel="hasReviews" href={pageUrl(["stays", home.slug, "reviews"])}>Guest reviews</a></nav>}
     <Footer name={brand} region={region} year={new Date().getUTCFullYear()} entry={entry} logo={branding.logo} settings={branding.footer} />
   </>;

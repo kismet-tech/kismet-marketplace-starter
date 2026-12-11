@@ -29,6 +29,7 @@ import { Articles, ArticleBody, articleRegion, useArticles } from "./articles";
 import { SearchHeader, queryKey, townKey } from "./header";
 import { Property } from "./property";
 import { installTracking, trackEvent } from "./tracking";
+import type { Line } from "./catalog-line";
 import { PlanningContext, PlanWith, type PlanningEntry } from "./agent-components";
 import { ResultsLayout } from "./layout";
 import "./theme.css";
@@ -339,7 +340,7 @@ function Journal({ homes }: { homes: Home[] }) {
     </>
   );
 }
-function HomePage({ homes }: { homes: Home[] }) {
+function HomePage({ homes, lines }: { homes: Home[]; lines: Line[] }) {
   const towns = [...new Set(homes.map((h) => h.town).filter(Boolean))].sort(
     (a, b) =>
       homes.filter((h) => h.town === b).length -
@@ -355,7 +356,15 @@ function HomePage({ homes }: { homes: Home[] }) {
           <Card home={h} key={h.id} priority={i < 6} />
         ))}
       </Rail>
-      {towns.length > 0 && (
+      {(['DESTINATION','THEME'] as const).map(kind=>{
+        const items=lines.filter(g=>g.line.type===kind);
+        if (!items.length) return null;
+        return <section className="rail" key={kind}><div className="section-title"><h2>{kind==='DESTINATION'?'Destinations':'Collections'}</h2></div>
+          <div className="towns">{items.map(g=><a key={g.id} href={'/groups/'+encodeURIComponent(g.slug)}>
+            {g.media.hero && <img src={g.media.hero.url} alt="" loading="lazy"/>}
+            <span>{g.name}<small>{g.memberCount} homes</small></span></a>)}</div></section>;
+      })}
+      {!lines.some(g=>g.line.type==='DESTINATION') && towns.length > 0 && (
         <section className="destinations">
           <div className="section-title">
             <h2>Explore by destination</h2>
@@ -543,14 +552,14 @@ function Results({ homes }: { homes: Home[] }) {
     </ResultsLayout>
   );
 }
-function App({homes}: {homes: Home[]}) {
+function App({homes,lines,selectedLine}: {homes: Home[]; lines:Line[]; selectedLine?:Line}) {
   const stories = useArticles();
   const path = (usePathname() || "/").replace(/\/$/, "");
   const home = homes.find((h) => "/stays/" + h.slug === path);
   const isBlog = path === "/blog" || path.startsWith("/blog/");
   useEffect(() => {
     document.title =
-      (home?.name ||
+      (selectedLine?.name || home?.name ||
         (isBlog
           ? stories.find((s) => "/blog/" + s.slug === path)?.title ||
             "Guidebook"
@@ -559,7 +568,7 @@ function App({homes}: {homes: Home[]}) {
             : "Vacation homes in " + region)) +
       " | " +
       brand;
-  }, [home, isBlog, stories]);
+  }, [home, isBlog, stories, selectedLine]);
   return (
     <>
       <SearchHeader
@@ -570,12 +579,20 @@ function App({homes}: {homes: Home[]}) {
           resultVacationRentals={homes}
           openableVacationRentals={homes}
         >
-          {isBlog ? (
+          {selectedLine ? <section className="wrap line-landing">
+            <header>{selectedLine.media.hero && <img className="line-hero" src={selectedLine.media.hero.url} alt={selectedLine.media.hero.alt || ''}/>}
+              <h1>{selectedLine.name}</h1><p>{selectedLine.description}</p><PlanWith /></header>
+            {selectedLine.content?.bodyHtml && <div className="line-story" dangerouslySetInnerHTML={{__html:selectedLine.content.bodyHtml}}/>}
+            <h2>{homes.length} {homes.length===1?'home':'homes'}</h2>
+            <div className="grid">{homes.map(h=><div data-line-home-id={h.id} key={h.id}><Card home={h}/></div>)}</div>
+            {selectedLine.content?.faqs.map(f=><details key={f.question}><summary>{f.question}</summary><div dangerouslySetInnerHTML={{__html:f.answerHtml}}/></details>)}
+            {selectedLine.stories?.length ? <section><h2>From the guidebook</h2>{selectedLine.stories.map(s=><a key={s.slug} href={'/blog/'+encodeURIComponent(s.slug)}>{s.title}</a>)}</section> : null}
+          </section> : isBlog ? (
             <Journal homes={homes} />
           ) : path === "/search" ? (
             <Results homes={homes} />
           ) : !path ? (
-            <HomePage homes={homes} />
+            <HomePage homes={homes} lines={lines} />
           ) : home ? (
             <Property key={home.id} home={home}>
               <RelatedHomes home={home} homes={homes} />
@@ -592,7 +609,7 @@ function App({homes}: {homes: Home[]}) {
     </>
   );
 }
-export default function Storefront({ homes, planning }: { homes: Home[]; planning: PlanningEntry | null }) {
+export default function Storefront({ homes, planning, lines = [], selectedLine }: { homes: Home[]; planning: PlanningEntry | null; lines?:Line[]; selectedLine?:Line }) {
   const isReturn = usePathname() === "/auth/google/return";
   const [fragment,setFragment] = useState<URLSearchParams | null>(null);
   useEffect(() => {
@@ -604,5 +621,5 @@ export default function Storefront({ homes, planning }: { homes: Home[]; plannin
     } else installTracking();
   }, [isReturn]);
   if (isReturn) return fragment ? <GoogleReturn fragment={fragment}/> : null;
-  return <PlanningContext.Provider value={planning}><Articles><App homes={homes}/></Articles></PlanningContext.Provider>;
+  return <PlanningContext.Provider value={planning}><Articles><App homes={homes} lines={lines} selectedLine={selectedLine}/></Articles></PlanningContext.Provider>;
 }
