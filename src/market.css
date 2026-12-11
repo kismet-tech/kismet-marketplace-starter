@@ -1873,3 +1873,11 @@ html:has(.checkout-sheet[open]),
 .line-landing details {margin-top:1rem}
 
 .line-story img { display: block; max-width: 100%; height: auto; border-radius: 1rem; margin-block: 1.5rem; }
+
+@media (max-width: 600px) {
+  .bar .brand .responsive-logo img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+  }
+}
