@@ -5,7 +5,11 @@ export default {
     NEXT_PUBLIC_ARTICLE_MODE: process.env.KISMET_COLLECTION ? "connected" : "sample",
   },
   async rewrites() {
+    const discovery = process.env.KISMET_INSTALLATION_ENVIRONMENT === "TEST"
+      ? []
+      : [{source:"/.well-known/poppy.json", destination:"/api/kismet/marketplace-poppy"}];
     return [
+      ...discovery,
       {source:"/stays/:slug/rates.md",destination:"/agent-text/:slug/rates"},
       {source:"/stays/:slug.md",destination:"/agent-text/:slug/property"},
       {source:"/api/kismet/auth/google/start", destination:"/api/guest?action=googleStart"},
