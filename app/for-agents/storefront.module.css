@@ -1,0 +1,15 @@
+.card {
+  box-sizing: border-box;
+  max-width: 42rem;
+  margin: clamp(2rem, 8vw, 6rem) auto;
+  padding: 0 1.5rem;
+  font: 1rem/1.55 system-ui, sans-serif;
+  color: var(--ink, #20332e);
+}
+.card h1 { margin: 2rem 0 .5rem; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; }
+.card h2 { font-size: 1.4rem; margin: 0; }
+.card section, .card nav { margin-top: 2rem; border-top: 1px solid #d9dfdc; padding-top: 1.5rem; }
+.card code { display: block; overflow-wrap: anywhere; padding: .9rem; background: #f1f4f2; margin-bottom: 1rem; }
+.card a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+.card .action { display: inline-block; margin-top: .5rem; padding: .65rem 1rem; background: var(--accent, #294c40); color: white; border-radius: .7rem; text-decoration: none; }
+.card nav { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }

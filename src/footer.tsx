@@ -86,7 +86,7 @@ export function Footer({
         )}
         {entry && (
           <section className="footer-agents" aria-label="Agent storefronts">
-            <h2>Plan with an AI agent</h2>
+            <h2><a href="/for-agents">Plan with an AI agent</a></h2>
             <AgentEntryRow entry={entry} markClassName="footer-agent" />
           </section>
         )}

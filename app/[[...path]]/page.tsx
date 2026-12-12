@@ -1,3 +1,4 @@
+import { ReaderCalendar } from "../../src/reader-calendar";
 import { notFound } from "next/navigation";
 import { HomeDocument } from "../../src/home-document";
 import Storefront from "../storefront";
@@ -51,6 +52,7 @@ export default async function Page({params}: Params) {
       <button>Search homes</button>
     </form></noscript>}
     <Storefront homes={homes} planning={entry && {slug: entry.slug, name: entry.name, briefs: entry.briefs}} />
+    {home && <ReaderCalendar homeId={home.id} ratesHref={pageUrl(["stays", home.slug, "rates.md"])} />}
     {home && <nav aria-label="Property resources" className="wrap" style={{paddingBlock: 20}}><a rel="hasReviews" data-kismet-rel="hasReviews" href={pageUrl(["stays", home.slug, "reviews"])}>Guest reviews</a></nav>}
     <Footer name={brand} region={region} year={new Date().getUTCFullYear()} entry={entry} logo={branding.logo} settings={branding.footer} />
   </>;
