@@ -22,8 +22,10 @@ export function proxy(request: NextRequest) {
 
   const markdown = !request.headers.has("rsc") && prefersMarkdown(request.headers.get("accept") || "");
   const twin = request.nextUrl.clone();
-  twin.pathname = pathname + ".md";
-  const response = markdown ? NextResponse.redirect(twin, 307) : NextResponse.next();
+  // Serve the representation on the requested URL. Reuse the direct twin's
+  // handler rather than relying on a client to follow a redirect or a second rewrite.
+  twin.pathname = "/agent-text/" + pathname.slice("/stays/".length) + "/property";
+  const response = markdown ? NextResponse.rewrite(twin) : NextResponse.next();
   response.headers.append("Vary", "Accept, User-Agent");
   response.headers.set("Cache-Control", "private, no-store");
   return response;
