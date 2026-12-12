@@ -3,8 +3,10 @@ import { detectBot } from "@kismet-tech/edge-events";
 import { publishedNights } from "../server/nightly-rates";
 
 export async function ReaderCalendar({ homeId, ratesHref }: { homeId: string; ratesHref: string }) {
-  const { botCategory } = detectBot((await headers()).get("user-agent") || "");
-  if (botCategory !== "citation" && botCategory !== "training") return null;
+  const { botName } = detectBot((await headers()).get("user-agent") || "");
+  // Presentation only. A training classification also includes ordinary
+  // search crawlers such as Googlebot, which should see the guest page.
+  if (!availabilityReaders.has(botName || "")) return null;
   const nights = await publishedNights(homeId).catch(() => null);
   return (
     <section aria-label="Nightly availability">
@@ -22,3 +24,6 @@ export async function ReaderCalendar({ homeId, ratesHref }: { homeId: string; ra
     </section>
   );
 }
+
+const availabilityReaders = new Set(["GPTBot", "ChatGPT-User", "OAI-SearchBot", "ClaudeBot", "Claude-User",
+  "PerplexityBot", "Perplexity-User", "Meta-ExternalAgent", "Google-Extended"]);
