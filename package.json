@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "check:sdk-pin": "node scripts/check-sdk-pin.mjs",
+    "prebuild": "npm run check:sdk-pin",
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
@@ -11,7 +13,7 @@
   },
   "dependencies": {
     "@kismet-tech/edge-events": "0.1.1",
-    "@kismet-tech/sdk": "0.2.1-beta.4-installation-connect.20261209.2",
+    "@kismet-tech/sdk": "0.2.1-beta.7.1",
     "next": "16.3.5",
     "react": "19.2.8",
     "react-dom": "19.2.8"
