@@ -1,3 +1,4 @@
+import { ManagedLocationMap } from "../vendor/kismet-map/managed-map";
 import { useEffect, useRef, useState } from "react";
 import type { VacationRentalDetail } from "@kismet-tech/sdk/entities";
 import { BookableProductLocationMap } from "../vendor/kismet-fixtures/maps.js";
@@ -39,15 +40,21 @@ export default function NearbyMap({
       {detail.location?.geo ? (
         <div className="kismet-scope">
           {inRange ? (
-            <BookableProductLocationMap
+            <ManagedLocationMap
               product={detail}
-              basemapUrl={basemapUrl}
-              showHeading={false}
-              showNearbyList
-              activeAttractionIndex={selected}
               onAttractionSelect={select}
-              locationMapStyle={{ pinColor: branding.onPrimary || "#285548" }}
-            />
+              testOrigin={process.env.NEXT_PUBLIC_KISMET_MAP_TEST_ORIGIN}
+            >
+              <BookableProductLocationMap
+                product={detail}
+                basemapUrl={basemapUrl}
+                showHeading={false}
+                showNearbyList
+                activeAttractionIndex={selected}
+                onAttractionSelect={select}
+                locationMapStyle={{ pinColor: branding.onPrimary || "#285548" }}
+              />
+            </ManagedLocationMap>
           ) : (
             <div className="nearby-placeholder" aria-hidden="true" />
           )}
