@@ -26,6 +26,7 @@ import { connected } from "./catalog";
 import { price, type Home } from "./model";
 import { openedListing, viewed } from "./tracking";
 
+const SampleLocation = lazy(() => import("./sample-location"));
 const NearbyMap = lazy(() => import("./nearby-map"));
 const details = new Map<string, VacationRentalDetail>();
 type Photo = { url: string; caption?: string | null; alt?: string | null };
@@ -434,6 +435,11 @@ export function Property({
             )}
         </aside>
       </div>
+      {!connected && home.point && (
+        <Suspense fallback={null}>
+          <SampleLocation point={home.point} town={home.town} />
+        </Suspense>
+      )}
       {detail && (
         <Suspense fallback={null}>
           <NearbyMap key={detail.id} detail={detail} />

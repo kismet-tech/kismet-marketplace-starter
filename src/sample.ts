@@ -2,6 +2,7 @@ import type { Home } from "./model";
 export const sample: Home[] = [
   {
     id: "cove",
+    point: [47.429, -120.315],
     slug: "cove-house",
     name: "Cove House",
     town: "North Shore",
@@ -15,6 +16,7 @@ export const sample: Home[] = [
   },
   {
     id: "lookout",
+    point: [47.429, -120.278],
     slug: "the-lookout",
     name: "The Lookout",
     town: "East Bank",
