@@ -11,6 +11,12 @@ export type MapPoint = {
   /** Public price or unit label only. Never send a private rate. */
   label?: string;
   googlePlaceId?: string;
+  /** Displayed by the site only. Use a decorative thumbnail sized to fill its container. */
+  preview?: {
+    image?: React.ReactNode;
+    area?: string | undefined;
+    detail?: string | undefined;
+  };
 };
 export type MapAppearance = { look?: 'silver' | 'subtle' };
 const channel = 'kismet-map/v1';
@@ -53,6 +59,161 @@ export function mapPayload(points: readonly MapPoint[]) {
   }));
 }
 
+type PinPreview = {
+  x: number;
+  y: number;
+  indices: number[];
+  next: number;
+  expandable: boolean;
+};
+
+function validPreview(data: PinPreview, count: number) {
+  return (
+    [data.x, data.y].every((n) => Number.isFinite(n) && n >= 0 && n <= 1) &&
+    typeof data.expandable === 'boolean' &&
+    Array.isArray(data.indices) &&
+    data.indices.length > 0 &&
+    data.indices.length <= count &&
+    data.indices.every((i) => Number.isInteger(i) && i >= 0 && i < count) &&
+    new Set(data.indices).size === data.indices.length &&
+    data.indices.includes(data.next)
+  );
+}
+
+const clipped: React.CSSProperties = {
+  overflow: 'hidden',
+  display: '-webkit-box',
+  WebkitBoxOrient: 'vertical',
+  WebkitLineClamp: 2,
+  overflowWrap: 'anywhere',
+  lineHeight: 1.25,
+};
+
+function MapHoverCard({
+  anchor,
+  points,
+}: {
+  anchor: PinPreview;
+  points: readonly MapPoint[];
+}) {
+  if (!validPreview(anchor, points.length)) return null;
+  const pins = anchor.indices.map((i) => points[i]!);
+  const point = points[anchor.next]!;
+  const homes = pins.filter((p) => p.kind === 'home');
+  const places = pins.filter((p) => p.kind === 'place');
+  const areas = [...new Set(homes.map((h) => h.preview?.area).filter(Boolean))];
+  const counts = [
+    homes.length &&
+      homes.length + ' ' + (homes.length === 1 ? 'home' : 'homes'),
+    places.length &&
+      places.length + ' ' + (places.length === 1 ? 'place' : 'places'),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const group = anchor.expandable;
+  const heading = group ? (areas.length === 1 ? areas[0] : counts) : point.name;
+  const line = group
+    ? areas.length === 1
+      ? counts
+      : areas.join(', ') || places.map((p) => p.name).join(' · ')
+    : [point.preview?.area, point.preview?.detail || point.label]
+        .filter(Boolean)
+        .join(' · ');
+  const image = group
+    ? pins.find((p) => p.preview?.image)?.preview?.image
+    : point.preview?.image;
+  const below = anchor.y < 0.5;
+  const hint = group
+    ? 'Zoom in to explore'
+    : pins.length > 1
+      ? (homes.length === pins.length
+          ? 'Home '
+          : places.length === pins.length
+            ? 'Place '
+            : 'Item ') +
+        (anchor.indices.indexOf(anchor.next) + 1) +
+        ' of ' +
+        pins.length
+      : point.kind === 'home'
+        ? 'Home'
+        : 'Local place';
+  return (
+    <div
+      data-kismet-map-preview=""
+      role="status"
+      style={{
+        pointerEvents: 'none',
+        position: 'absolute',
+        zIndex: 4,
+        width: 'min(286px, calc(100% - 20px))',
+        maxHeight: 'calc(50% - 32px)',
+        left:
+          'clamp(10px, calc(' + anchor.x * 100 + '% - 143px), 100% - 296px)',
+        [below ? 'top' : 'bottom']:
+          'calc(' + (below ? anchor.y : 1 - anchor.y) * 100 + '% + 27px)',
+        boxSizing: 'border-box',
+        background: '#fff',
+        color: '#161616',
+        padding: 10,
+        display: 'flex',
+        gap: 12,
+        alignItems: 'center',
+        borderRadius: 16,
+        boxShadow: '0 4px 18px #0002, 0 0 0 1px #0001',
+        textAlign: 'left',
+        overflow: 'hidden',
+        fontFamily: 'inherit',
+      }}
+    >
+      {image && (
+        <span
+          style={{
+            width: 76,
+            height: 78,
+            flexShrink: 0,
+            overflow: 'hidden',
+            borderRadius: 10,
+            background: '#eee',
+            display: 'block',
+          }}
+        >
+          {image}
+        </span>
+      )}
+      <div style={{ minWidth: 0, padding: '2px 3px' }}>
+        <div
+          style={{
+            ...clipped,
+            fontSize: 11,
+            fontWeight: 500,
+            color: '#606060',
+            marginBottom: 4,
+            WebkitLineClamp: 1,
+          }}
+        >
+          {hint}
+        </div>
+        <div style={{ ...clipped, fontWeight: 650, fontSize: 15 }}>
+          {heading}
+        </div>
+        {line && (
+          <div
+            style={{
+              ...clipped,
+              fontSize: 12,
+              color: '#545454',
+              marginTop: 4,
+              WebkitLineClamp: 1,
+            }}
+          >
+            {line}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function KismetMapFrame({
   points,
   active = -1,
@@ -75,6 +236,7 @@ export function KismetMapFrame({
   /** Local loopback preview only, ignored on deployed hosts. */
   testOrigin?: string | undefined;
 }) {
+  const [preview, setPreview] = React.useState<PinPreview>();
   const ref = React.useRef<HTMLIFrameElement>(null);
   const [phase, setPhase] = React.useState<'loading' | 'ready' | 'failed'>(
     'loading'
@@ -86,6 +248,7 @@ export function KismetMapFrame({
   });
   const payload = JSON.stringify(mapPayload(points));
   React.useEffect(() => {
+    setPreview(undefined);
     if (!payload) {
       setPhase('failed');
       return;
@@ -123,6 +286,12 @@ export function KismetMapFrame({
         setPhase('ready');
       }
       if (event === 'failed') fail();
+      if (ready && event === 'preview' && validPreview(e.data, pins.length)) {
+        const { x, y, indices, next, expandable } = e.data;
+        setPreview({ x, y, indices, next, expandable });
+      }
+      if (event === 'previewEnd' || event === 'close' || event === 'select')
+        setPreview(undefined);
       if (ready && event === 'close') handlers.current.onClose?.();
       if (
         ready &&
@@ -191,6 +360,7 @@ export function KismetMapFrame({
               {
                 channel,
                 event: 'init',
+                previews: true,
                 pins: JSON.parse(payload!),
                 look,
                 expanded,
@@ -200,6 +370,9 @@ export function KismetMapFrame({
             )
           }
         />
+      )}
+      {phase === 'ready' && preview && (
+        <MapHoverCard anchor={preview} points={points} />
       )}
     </div>
   );
