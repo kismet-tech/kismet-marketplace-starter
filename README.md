@@ -19,3 +19,7 @@ The site serves /llms.txt, /robots.txt, /.well-known/poppy.json, /.well-known/oa
 Run `npm run typecheck` and `npm run build` in the clone. After deploying, run `npm run check:site -- https://your-preview-host --env preview`. Open an actual listing from search, verify the home and dates, and check its public discovery links.
 
 Coding agents can use the bundled Kismet developer skills in `.agents/skills` for catalog and semantic search, guest accounts, sandbox booking, fixtures, tracking and validation. The [Kismet Themes app](https://kismet-themes-app.vercel.app) distributes the separate theme-switching plugin. When changing a customized site, work on a preview branch and review the proposed edits before promotion.
+
+## Optional public catalog
+
+[Configure Fate discovery](docs/fate-discovery.md) only for an approved production site. It is disabled by default.
