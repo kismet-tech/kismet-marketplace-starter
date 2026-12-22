@@ -1,0 +1,25 @@
+name: Fate discovery
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: node --experimental-strip-types --test scripts/test-fate.mjs
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Verify the sample never advertises a merchant
+        run: |
+          npm start -- --hostname 127.0.0.1 > /tmp/site.log 2>&1 &
+          trap 'kill $!' EXIT
+          curl --fail --silent --output /dev/null --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000
+          node scripts/smoke-fate.mjs http://127.0.0.1:3000
