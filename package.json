@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --webpack",
-    "build": "next build --webpack",
+    "dev": "next dev",
+    "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "check:site": "kismet check"
@@ -12,7 +12,7 @@
   "dependencies": {
     "@kismet-tech/edge-events": "0.1.1",
     "@kismet-tech/sdk": "0.2.1-beta.4-installation-connect.20261209.2",
-    "next": "16.3.5",
+    "next": "16.5.3",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },
